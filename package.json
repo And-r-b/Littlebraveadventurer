@@ -1,6 +1,6 @@
 {
   "name": "littlebraveadventurer",
-  "version": "0.7.0",
+  "version": "0.7.5",
   "description": "A Little Brave Adventure Game",
   "main": "electron-main.js",
   "scripts": {
