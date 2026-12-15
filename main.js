@@ -281,7 +281,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Enable/disable Continue & Load depending on save presence
   let hasSave = false;
-  try { hasSave = !!(await window.saveAPI?.load?.()); } catch {}
+  try { hasSave = Boolean((await window.saveAPI?.load?.())?.starterKit); } catch {}
 
   const btnContinue = document.getElementById('btnContinue');
   // const btnLoad     = document.getElementById('btnLoad');
@@ -2617,85 +2617,32 @@ function fightMonster() {
 
 // Reset button to start new game - Pop Alert
 
+let resetInProgress = false;
+
 async function startNewGame() {
-    if (!confirm("Reset all progress and start a new game?")) return;
+  if (resetInProgress || !confirm("Reset all progress and start a new game?")) return;
 
-    // 1) Wipe legacy storage FIRST (what your UI reads)
+  resetInProgress = true;
+  try {
+    if (window.saveAPI) {
+      const result = await window.saveAPI.clear();
+      if (!result?.ok) throw new Error(result?.error || "Could not clear save file");
+    }
+
     localStorage.clear();
-
-    hasSelectedStarter = false;
-    try { if (window.monsterAudio) { monsterAudio.pause(); monsterAudio.currentTime = 0; } } catch(_) {}
-
-    // 2) Wipe the cloud-synced save file (requires preload saveAPI.clear)
-    try {
-        await window.saveAPI?.clear?.();
-    } catch (e) {
-        console.warn("Could not clear save file:", e);
-    }
-
-    // 3) Reset player stats to default values
-    playerHP = 100;
-    updatePlayerHPUI();
-    inventory = {
-        "Iron Ore": 0,
-        "Wood": 0,
-        "Leather": 0,
-        "Steel Ore": 0,
-        "Water": 0
-    };
-    equipment = {
-        weapon: "None",
-        attack: 5, // Default attack value
-        armor: "None",
-        defense: 0
-    };
-
-    resetPlayerBar(playerHP);
-
-    // 4) Reset Pray Cooldown Variables
-    prayCooldownActive = false;
-    prayCooldownTime = initialPrayCooldownTime;
-    localStorage.removeItem("prayStartTime");
-    localStorage.removeItem("prayCooldownTime");
-    localStorage.removeItem("prayCooldownActive");
-
-    // 5) Reset Pray Button UI (guard against nulls)
-    const prayBtn = document.getElementById('prayButton');
-    if (prayBtn) {
-        prayBtn.disabled = false;
-        setPrayLabel('Pray');
-    }
-    const prayCd = document.getElementById('prayCooldown');
-    if (prayCd) prayCd.style.display = 'none';
-
-    // 6) Hide game content and show starter selection screen
-    const game = document.getElementById("gameContent");
-    if (game) game.style.display = "none";
-    const starterSel = document.getElementById("starterSelection");
-    if (starterSel) starterSel.style.display = "block";
-
-    // 7) Ensure re-selection of starter
-    localStorage.removeItem("starterKit");
-
-    // 8) Default settings ON so they don’t appear “ticked off”
-    localStorage.setItem("musicEnabled", "true");
-    localStorage.setItem("soundEnabled", "true");
-    localStorage.setItem("musicVolume", "0.3");
-    localStorage.setItem("sfxVolume", "0.3");
-    const musicToggle = document.getElementById("musicToggle");
-    if (musicToggle) musicToggle.checked = true;
-    const soundToggle = document.getElementById("soundToggle");
-    if (soundToggle) soundToggle.checked = true;
-
-    alert("The game has been reset! Choose your starter kit to begin.");
-
-    // 9) Reload LAST (after the file is cleared) so initSaves() can’t restore the old save
-    location.href = location.href;
+    location.reload();
+  } catch (error) {
+    resetInProgress = false;
+    console.error("Reset failed:", error);
+    alert("Could not reset the game. Check the save file and try again.");
+  }
 }
 
 
 // Function to save game data to localStorage
 async function saveGameData() {
+  if (resetInProgress || !localStorage.getItem("starterKit")) return;
+
   // Keep old localStorage path working
   localStorage.setItem("playerHP", playerHP);
   localStorage.setItem("inventory", JSON.stringify(inventory));
