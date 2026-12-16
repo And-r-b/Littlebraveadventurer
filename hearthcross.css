@@ -1,0 +1,26 @@
+/* Load after world-map.css. Only Hearthcross gets this background. */
+body:has(#gameContent.wm-in-town) {
+  background-image:
+    linear-gradient(180deg, rgba(21, 23, 31, .33), transparent 36%, rgba(22, 18, 14, .16)),
+    url("./images/hearthcross.webp") !important;
+  background-size: cover !important;
+  background-position: 35% center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed;
+}
+body #gameContent.wm-in-town #townsWorldTown {
+  min-height: min(570px, 68vh);
+  padding: clamp(1rem, 4vw, 2.5rem);
+  background: transparent;
+  border-color: transparent;
+  place-items: end;
+}
+#townsWorldTown .wm-town-card {
+  width: min(100%, 350px);
+  background: rgba(36, 37, 27, .94);
+  box-shadow: 0 8px 28px rgba(25, 18, 10, .45);
+}
+@media (max-width: 600px) {
+  body:has(#gameContent.wm-in-town) { background-position: 23% center !important; }
+  body #gameContent.wm-in-town #townsWorldTown { place-items: end center; }
+}

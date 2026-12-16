@@ -231,6 +231,7 @@ function crossfadeSwap(swapFn) {
 }
 
 function clearVolatileForNewGame() {
+  window.hearthcrossQuest?.reset();
   // Timers / cooldowns
   localStorage.removeItem('gatherStartTime');
 
@@ -386,6 +387,7 @@ if (fsBtn && window.electronAPI?.toggleFullScreen) {
 
 
 function applySaveToState(save) {
+  window.hearthcrossQuest?.restore(save.hearthcrossQuest);
   try {
     playerHP  = Number(save.playerHP ?? 100);
     equipment = save.equipment ?? equipment;
@@ -1843,6 +1845,9 @@ function cleanupInventory() {
 
 // Function to select starter kit
 function selectStarterKit(starter) {
+  stopTitleMusic(500);
+  
+
   // If the player already has equipment (from a previous save), don't overwrite
   const existing = JSON.parse(localStorage.getItem("equipment") || "{}");
   const hasExistingEquip = existing && (existing.weapon || existing.armor);
@@ -1855,6 +1860,7 @@ function selectStarterKit(starter) {
     crossfadeSwap(() => {
       document.getElementById("starterSelection").style.display = "none";
       document.getElementById("gameContent").style.display = "block";
+      startGameplayRadio();
       restoreGatheringCooldown?.();
       selectMonster?.();              // ✅ now runs when game is visible
     });
@@ -1863,7 +1869,6 @@ function selectStarterKit(starter) {
     renderEquipmentPanel?.();
     updateInventory?.();
     renderSkillHotbar();
-    startGameplayAfterFade(2100);
     return;
   }
 
@@ -1883,6 +1888,7 @@ function selectStarterKit(starter) {
   crossfadeSwap(() => {
     document.getElementById("starterSelection").style.display = "none";
     document.getElementById("gameContent").style.display = "block";
+    startGameplayRadio();
 
     const ms = document.getElementById("monsterSelect");
     if (ms) ms.value = "Slime";       // ✅ default selection
@@ -1897,7 +1903,6 @@ function selectStarterKit(starter) {
 
   saveGameData?.();                   // persist starter choice
 
-  startGameplayAfterFade(2100);
 }
 
 function checkStarterKitSelection() {
@@ -2651,6 +2656,7 @@ async function saveGameData() {
   // Also write a full save file for Steam Cloud
   const save = {
     version: 1,
+    hearthcrossQuest: window.hearthcrossQuest?.getStage(),
     starterKit: localStorage.getItem("starterKit") || '',
     playerHP,
     equipment,

@@ -1,0 +1,14 @@
+#townsWorldTown .hq-innkeeper { margin-top: .85rem; padding-top: .85rem; border-top: 1px solid #ad885a83; }
+#townsWorldTown .hq-talk, #townsWorldTown .hq-action {
+  padding: .5rem .7rem; border: 1px solid #c8ab75; border-radius: 6px; background: #362b1d;
+  color: #ffe5b4; font: 600 .88rem/1.25 system-ui, sans-serif; cursor: pointer;
+}
+#townsWorldTown .hq-action { background: #ebc988; color: #322515; }
+#townsWorldTown .hq-action:disabled { opacity: .55; cursor: not-allowed; }
+#townsWorldTown #hq-dialogue { margin-top: .7rem; padding: .65rem .75rem; border-radius: 6px; background: #161914; text-align: left; }
+#townsWorldTown #hq-dialogue[hidden], #townsWorldTown .hq-action[hidden] { display: none; }
+#townsWorldTown #hq-dialogue h3 { margin: 0; font: 700 1rem/1.2 Georgia, serif; color: #ffe1a2; }
+#townsWorldTown .hq-dialogue-line, #townsWorldTown .hq-progress, #townsWorldTown .hq-feedback { margin: .46rem 0; font: .85rem/1.4 system-ui, sans-serif; }
+#townsWorldTown .hq-progress { color: #efca83; }
+#townsWorldTown .hq-feedback:empty { display: none; }
+body #gameContent.wm-in-town #townsWorldTown { min-height: min(570px, 68vh); }
